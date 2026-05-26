@@ -3,94 +3,35 @@ import { useDispatch } from 'react-redux';
 import { openSuccessModal } from '../store/uiSlice';
 import { User } from '../types';
 import { UserFormValues } from '../validations/userSchema';
+import { mockDb } from '../mockDb';
 
-// Hook to fetch all users (for index list query cache, etc.)
+// Hook to fetch all users from in-memory client database
 export function useUsersList() {
   return useQuery<User[]>({
     queryKey: ['users'],
     queryFn: async () => {
-      const response = await fetch('/api/users');
-      if (!response.ok) {
-        throw new Error('Failed to fetch users');
-      }
-      return response.json();
+      // Simulate slight network delay
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return mockDb.getUsers();
     },
   });
 }
 
-// Hook to fetch a single user by ID
-export function useUser(id: string) {
-  return useQuery<User>({
-    queryKey: ['users', id],
-    queryFn: async () => {
-      if (!id) throw new Error('User ID is required');
-      const response = await fetch(`/api/users/${id}`);
-      if (!response.ok) {
-        throw new Error('User not found');
-      }
-      return response.json();
-    },
-    enabled: !!id, // Only run if id is provided
-  });
-}
-
-// Hook to create a new user
+// Hook to create a new user inside in-memory client database
 export function useCreateUser() {
   const queryClient = useQueryClient();
   const dispatch = useDispatch();
 
   return useMutation<User, Error, UserFormValues>({
     mutationFn: async (userData) => {
-      const response = await fetch('/api/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userData),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create user');
-      }
-
-      return response.json();
+      // Simulate slight network delay
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      
+      const newUser = mockDb.createUser(userData);
+      return newUser;
     },
     onSuccess: (data) => {
       // Invalidate users list query to refetch updated list
-      queryClient.invalidateQueries({ queryKey: ['users'] });
-      
-      // Dispatch Redux action to open Success Modal
-      dispatch(openSuccessModal(data.name));
-    },
-  });
-}
-
-// Hook to update an existing user
-export function useUpdateUser(id: string) {
-  const queryClient = useQueryClient();
-  const dispatch = useDispatch();
-
-  return useMutation<User, Error, UserFormValues>({
-    mutationFn: async (userData) => {
-      const response = await fetch(`/api/users/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userData),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to update user');
-      }
-
-      return response.json();
-    },
-    onSuccess: (data) => {
-      // Invalidate specific user query and general list query
-      queryClient.invalidateQueries({ queryKey: ['users', id] });
       queryClient.invalidateQueries({ queryKey: ['users'] });
       
       // Dispatch Redux action to open Success Modal
