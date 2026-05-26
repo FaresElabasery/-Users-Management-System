@@ -88,7 +88,7 @@ export const UserForm: React.FC = () => {
     router.push('/users');
   };
 
-  const stepsList   = ['Personal', 'Preferences', 'Review'];
+  const stepsList   = ['Personal Info', 'Preferences', 'Review'];
   const currentVals = getValues();
   const selectedCountry = countries.find((c) => c.code === currentVals.country);
 

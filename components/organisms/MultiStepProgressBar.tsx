@@ -16,26 +16,12 @@ export const MultiStepProgressBar: React.FC<MultiStepProgressBarProps> = ({
   className,
 }) => {
   const totalSteps    = steps.length;
-  const progressPct   = Math.round(((currentStep - 1) / (totalSteps - 1)) * 100) || 0;
-  const pctComplete   = Math.round((currentStep / totalSteps) * 100);
+  const pctComplete   = Math.floor((currentStep / totalSteps) * 100);
 
   return (
-    <div className={cn('flex flex-col gap-4 w-full select-none', className)}>
-      {/* ── Step circles + connector track ── */}
-      <div className="relative flex items-center justify-between w-full">
-
-        {/* Track background */}
-        <div className="absolute left-0 top-[18px] h-[3px] w-full bg-slate-200 rounded-full -z-10" />
-
-        {/* Active progress track */}
-        <div
-          className="absolute left-0 top-[18px] h-[3px] rounded-full -z-10 transition-all duration-700 ease-out"
-          style={{
-            width: `${progressPct}%`,
-            background: 'linear-gradient(90deg, #4a9767 0%, #15803d 100%)',
-          }}
-        />
-
+    <div className={cn('flex flex-col items-center w-full select-none', className)}>
+      {/* ── Stepper Row with circles and connecting lines ── */}
+      <div className="flex items-center justify-between w-full pb-8 relative">
         {steps.map((label, idx) => {
           const stepNum     = idx + 1;
           const isCompleted = currentStep > stepNum;
@@ -43,45 +29,42 @@ export const MultiStepProgressBar: React.FC<MultiStepProgressBarProps> = ({
           const stepState   = isCompleted ? 'completed' : isActive ? 'active' : 'default';
 
           return (
-            <div key={label} className="flex flex-col items-center flex-1 relative">
-              <StepCircle state={stepState} step={stepNum} size="md" />
-              <span
-                className={cn(
-                  'mt-2 text-xs font-semibold transition-all duration-300 text-center',
-                  isActive    && 'text-brand-600 font-bold',
-                  isCompleted && 'text-brand-500',
-                  !isActive && !isCompleted && 'text-slate-400'
-                )}
-              >
-                {label}
-              </span>
-            </div>
+            <React.Fragment key={label}>
+              {/* Step item */}
+              <div className="flex flex-col items-center relative">
+                {/* Circle */}
+                <StepCircle state={stepState} step={stepNum} size="md" />
+
+                {/* Label below the circle */}
+                <span
+                  className={cn(
+                    'absolute top-10 whitespace-nowrap text-xs font-semibold transition-all duration-300 text-center',
+                    isActive    && 'text-primary-600 font-bold',
+                    isCompleted && 'text-slate-700',
+                    !isActive && !isCompleted && 'text-slate-400'
+                  )}
+                >
+                  {label}
+                </span>
+              </div>
+
+              {/* Connecting Line (except for last step) */}
+              {idx < totalSteps - 1 && (
+                <div
+                  className={cn(
+                    'flex-1 h-[2px] mx-4 transition-all duration-500 rounded-full',
+                    currentStep > stepNum ? 'bg-primary-600 h-[3px]' : 'bg-slate-200'
+                  )}
+                />
+              )}
+            </React.Fragment>
           );
         })}
       </div>
 
-      {/* ── Progress subtitle ── */}
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-slate-400 font-medium">
-          Step {currentStep} of {totalSteps}
-        </span>
-        <span
-          className="font-bold tabular-nums"
-          style={{ color: '#15803d' }}
-        >
-          {pctComplete}% complete
-        </span>
-      </div>
-
-      {/* ── Thin progress bar ── */}
-      <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-700 ease-out"
-          style={{
-            width: `${pctComplete}%`,
-            background: 'linear-gradient(90deg, #89d697 0%, #15803d 100%)',
-          }}
-        />
+      {/* ── Centered Description and Percentage below ── */}
+      <div className="text-xs font-semibold text-slate-500 mt-2 text-center">
+        Step {currentStep} of {totalSteps} - {pctComplete}% complete
       </div>
     </div>
   );

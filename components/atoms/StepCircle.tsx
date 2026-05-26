@@ -14,7 +14,7 @@ interface StepCircleProps {
 
 const sizeClassMap: Record<StepCircleSize, string> = {
   sm: 'h-6 w-6 text-xs',
-  md: 'h-9 w-9 text-sm font-bold',
+  md: 'h-8 w-8 text-xs font-bold shadow-sm',
   lg: 'h-11 w-11 text-base font-bold',
 };
 
@@ -33,8 +33,8 @@ export const StepCircle: React.FC<StepCircleProps> = ({
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full transition-all duration-400',
         sizeClassMap[size],
-        isDefault   && 'border-2 border-slate-200 bg-white text-slate-400',
-        isActive    && 'border-2 border-brand-500 bg-brand-500 text-white animate-pulse-ring',
+        isDefault   && 'bg-slate-100 text-slate-400 border border-slate-200/50',
+        isActive    && 'border-2 border-brand-500 bg-brand-500 text-white',
         isCompleted && 'border-2 border-brand-600 text-white',
         className
       )}
