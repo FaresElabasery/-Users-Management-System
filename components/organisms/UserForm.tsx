@@ -509,7 +509,7 @@ export const UserForm: React.FC = () => {
               onClick={() => {
                 if      (step === 2) setStep(1);
                 else if (step === 3) setStep(2);
-                else                router.push('/users');
+                else                router.push('/');
               }}
             >
               {step === 1 ? 'Cancel' : 'Back'}
