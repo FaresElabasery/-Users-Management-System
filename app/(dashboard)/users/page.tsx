@@ -89,7 +89,7 @@ export default function UsersPage() {
                     {user.email}
                   </Typography>
                   <Typography variant="caption" className="text-neutral-400 block">
-                    {user.phone}
+                    Gender: {user.gender} {user.country ? `• Country: ${user.country}` : ''}
                   </Typography>
                 </div>
               </div>

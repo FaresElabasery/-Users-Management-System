@@ -5,11 +5,11 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  phone: string;
+  gender: string;
   age: number;
   role: UserRole;
   status: UserStatus;
-  country: string; // ISO standard country code (e.g. 'EG', 'US')
+  country?: string; // Optional ISO standard country code (e.g. 'EG', 'US')
   avatar?: string;
   createdAt: string;
 }
