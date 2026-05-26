@@ -20,10 +20,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           disabled={disabled}
           className={cn(
-            'w-full bg-white text-slate-800 rounded-xl border border-slate-200 outline-none transition-all duration-200',
-            'placeholder:text-slate-300 text-body-sm',
+            'w-full bg-white text-slate-800 rounded-lg border border-slate-300 outline-none transition-all duration-200',
+            'placeholder:text-slate-400 text-body-sm',
             leftIcon ? 'pl-10 pr-4 py-3' : 'px-4 py-3',
-            ' focus:ring-2 focus:ring-brand-100 ',
+            'focus:border-primary-600 focus:ring-2 focus:ring-primary-100',
             'hover:border-slate-300',
             error && 'border-red-400 ',
             disabled && 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-70',

@@ -95,24 +95,14 @@ export const UserForm: React.FC = () => {
 
   return (
     <div className="w-full">
+      <MultiStepProgressBar
+        steps={stepsList}
+        currentStep={step}
+        className="mb-5 px-1"
+      />
+
       {/* ─── Outer card ──────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-
-        {/* ─── Card header ─────────────────────────────────────────── */}
-        <div className="px-8 pt-8 pb-6 border-b border-slate-100">
-          <p
-            className="text-xs font-black uppercase tracking-widest mb-1"
-            style={{ color: '#e67e22' }}
-          >
-            Challenge
-          </p>
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">
-            Live Multi-Step Form
-          </h2>
-
-          {/* Stepper */}
-          <MultiStepProgressBar steps={stepsList} currentStep={step} />
-        </div>
+      <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
 
         {/* ─── Form body ───────────────────────────────────────────── */}
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -202,6 +192,7 @@ export const UserForm: React.FC = () => {
                         placeholder="Select country"
                         error={!!errors.country}
                         isLoading={isCountriesLoading}
+                        searchable
                       />
                     )}
                   />
@@ -258,6 +249,7 @@ export const UserForm: React.FC = () => {
                         onChange={field.onChange}
                         placeholder="Select category"
                         error={!!errors.category}
+                        searchable
                       />
                     )}
                   />
@@ -295,6 +287,7 @@ export const UserForm: React.FC = () => {
                           placeholder="Select interests"
                           error={!!errors.interests}
                           maxSelections={5}
+                          searchable
                         />
                         <p className="text-xs text-slate-400 mt-1.5 font-medium">
                           Selected: {Array.isArray(field.value) ? field.value.length : 0} of 10(Max: 5)

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import { cn } from '@/lib/utils';
 import { Icon } from '../atoms/Icon';
 import { Spinner } from '../atoms/Spinner';
@@ -38,10 +38,12 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   searchable = false,
   maxSelections = 5,
 }) => {
-  const [isOpen, setIsOpen]   = useState(false);
-  const [search, setSearch]   = useState('');
-  const containerRef          = useRef<HTMLDivElement>(null);
-  const searchRef             = useRef<HTMLInputElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listboxId = useId();
 
   // Close on outside click
   useEffect(() => {
@@ -49,6 +51,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
         setSearch('');
+        setActiveIndex(0);
       }
     };
     document.addEventListener('mousedown', handler);
@@ -66,10 +69,22 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     opt.label.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleSelectSingle = (optValue: string) => {
-    onChange(optValue);
+  const openSelect = () => {
+    if (!disabled && !isLoading) {
+      setIsOpen(true);
+      setActiveIndex(0);
+    }
+  };
+
+  const closeSelect = () => {
     setIsOpen(false);
     setSearch('');
+    setActiveIndex(0);
+  };
+
+  const handleSelectSingle = (optValue: string) => {
+    onChange(optValue);
+    closeSelect();
   };
 
   const handleSelectMulti = (optValue: string) => {
@@ -94,6 +109,46 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     onChange(mode === 'single' ? '' : []);
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled || isLoading) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      openSelect();
+      setActiveIndex((idx) => Math.min(idx + 1, Math.max(filteredOptions.length - 1, 0)));
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      openSelect();
+      setActiveIndex((idx) => Math.max(idx - 1, 0));
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!isOpen) {
+        openSelect();
+        return;
+      }
+      const activeOption = filteredOptions[activeIndex];
+      if (activeOption) {
+        if (mode === 'single') {
+          handleSelectSingle(activeOption.value);
+        } else {
+          handleSelectMulti(activeOption.value);
+        }
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSelect();
+    }
+  };
+
   const isSelected = (optValue: string) => {
     if (mode === 'multi') {
       return Array.isArray(value) && value.includes(optValue);
@@ -104,7 +159,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   const renderPills = () => {
     const currentValues = Array.isArray(value) ? value : [];
     if (currentValues.length === 0) {
-      return <span className="text-slate-300 text-body-sm">{placeholder}</span>;
+      return <span className="text-slate-400 text-body-sm">{placeholder}</span>;
     }
     return (
       <div className="flex flex-wrap gap-1.5 py-0.5 max-w-[90%]">
@@ -114,14 +169,14 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           return (
             <span
               key={val}
-              className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all"
-              style={{ background: '#e3f8e7', color: '#15803d' }}
+              className="inline-flex items-center gap-1 rounded-md bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-600 transition-all"
             >
               <span>{opt.label}</span>
               <button
                 type="button"
+                aria-label={`Remove ${opt.label}`}
                 onClick={(e) => handleRemovePill(e, val)}
-                className="hover:bg-primary-100/50 rounded-full p-0.5 transition-colors cursor-pointer shrink-0"
+                className="shrink-0 cursor-pointer rounded-full p-0.5 transition-colors hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
               >
                 <Icon name="X" size={10} />
               </button>
@@ -139,11 +194,19 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       {/* ── Trigger button ── */}
       <button
         type="button"
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-controls={isOpen ? listboxId : undefined}
+        data-invalid={error || undefined}
         disabled={disabled || isLoading}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          setIsOpen((open) => !open);
+          setActiveIndex(0);
+        }}
+        onKeyDown={handleKeyDown}
         className={cn(
-          'w-full bg-white text-slate-800 rounded-xl border border-slate-200 outline-none',
-          'flex items-center justify-between transition-all duration-200 cursor-pointer min-h-[48px]',
+          'w-full rounded-lg border border-slate-300 bg-white text-slate-800 outline-none',
+          'flex min-h-12 cursor-pointer items-center justify-between transition-all duration-200',
           'hover:border-slate-300',
           'focus:border-primary-600 focus:ring-2 focus:ring-primary-100 focus:shadow-sm',
           leftIcon ? 'pl-10 pr-4 py-2' : 'px-4 py-2',
@@ -162,7 +225,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         {mode === 'multi' ? (
           renderPills()
         ) : (
-          <span className={cn('truncate text-body-sm flex items-center gap-2', !value && 'text-slate-300')}>
+          <span className={cn('truncate text-body-sm flex items-center gap-2', !value && 'text-slate-400')}>
             {value ? (
               <>
                 {options.find((o) => o.value === value)?.flag && (
@@ -180,8 +243,9 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           {hasSelection && !disabled && (
             <button
               type="button"
+              aria-label="Clear selection"
               onClick={handleClearAll}
-              className="hover:text-slate-600 p-0.5 rounded transition-colors"
+              className="rounded p-0.5 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
             >
               <Icon name="X" size={14} />
             </button>
@@ -200,7 +264,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
 
       {/* ── Dropdown panel ── */}
       {isOpen && (
-        <div className="absolute z-50 mt-2 w-full bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden animate-slideUp">
+        <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl animate-slideUp">
           {/* Search box if enabled */}
           {searchable && (
             <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-slate-100 bg-slate-50">
@@ -209,15 +273,22 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 ref={searchRef}
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setActiveIndex(0);
+                }}
                 placeholder="Search..."
-                className="w-full text-xs outline-none border-none bg-transparent placeholder:text-slate-400 text-slate-700"
+                className="w-full border-none bg-transparent text-caption text-slate-700 outline-none placeholder:text-slate-400"
               />
               {search && (
                 <button
                   type="button"
-                  onClick={() => setSearch('')}
-                  className="text-slate-400 hover:text-slate-600 transition-colors shrink-0"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearch('');
+                    setActiveIndex(0);
+                  }}
+                  className="shrink-0 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200"
                 >
                   <Icon name="X" size={12} />
                 </button>
@@ -226,18 +297,24 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           )}
 
           {/* Options list */}
-          <ul className="max-h-56 overflow-y-auto py-1">
+          <ul
+            id={listboxId}
+            role="listbox"
+            aria-multiselectable={mode === 'multi' || undefined}
+            className="max-h-56 overflow-y-auto py-1"
+          >
             {filteredOptions.length > 0 ? (
-              filteredOptions.map((opt) => {
+              filteredOptions.map((opt, index) => {
                 const checked = isSelected(opt.value);
                 return (
-                  <li key={opt.value}>
+                  <li key={opt.value} role="option" aria-selected={checked}>
                     <button
                       type="button"
                       onClick={() => (mode === 'single' ? handleSelectSingle(opt.value) : handleSelectMulti(opt.value))}
                       className={cn(
-                        'w-full text-left px-4 py-2.5 text-xs flex items-center justify-between transition-all duration-100 cursor-pointer',
+                        'w-full text-left px-4 py-2.5 text-caption flex items-center justify-between transition-all duration-100 cursor-pointer',
                         'hover:bg-primary-50/50',
+                        index === activeIndex && 'bg-slate-50',
                         checked
                           ? 'bg-primary-50 text-primary-700 font-semibold'
                           : 'text-slate-700'

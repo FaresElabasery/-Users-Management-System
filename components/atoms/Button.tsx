@@ -29,8 +29,8 @@ const variantClassMap: Record<ButtonVariant, string> = {
 
 const sizeClassMap: Record<ButtonSize, string> = {
   sm: 'px-3.5 py-2 text-xs rounded-lg gap-1.5',
-  md: 'px-5 py-2.5 text-sm rounded-xl gap-2',
-  lg: 'px-7 py-3 text-base rounded-xl gap-2',
+  md: 'px-5 py-2.5 text-sm rounded-lg gap-2',
+  lg: 'px-7 py-3 text-base rounded-lg gap-2',
 };
 
 export const Button: React.FC<ButtonProps> = ({
