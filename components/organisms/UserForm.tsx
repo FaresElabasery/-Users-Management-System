@@ -122,7 +122,7 @@ export const UserForm: React.FC = () => {
             <div className="px-8 py-8 space-y-5 animate-fadeIn">
               <h3 className="text-lg font-bold text-slate-800">Personal Information</h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="flex flex-col space-y-5">
                 {/* Full Name */}
                 <FormField
                   label="Full Name"
@@ -207,26 +207,24 @@ export const UserForm: React.FC = () => {
                   />
                 </FormField>
 
-                {/* Age — spans full width on tablet+ */}
-                <div className="md:col-span-2">
-                  <FormField
-                    label="Age"
-                    required
+                {/* Age */}
+                <FormField
+                  label="Age"
+                  required
+                  id="age"
+                  error={errors.age?.message}
+                  helperText="Must be between 18–100"
+                >
+                  <Input
                     id="age"
-                    error={errors.age?.message}
-                    helperText="Must be between 18–100"
-                  >
-                    <Input
-                      id="age"
-                      type="number"
-                      placeholder="30"
-                      min="18"
-                      max="100"
-                      error={!!errors.age}
-                      {...register('age', { valueAsNumber: true })}
-                    />
-                  </FormField>
-                </div>
+                    type="number"
+                    placeholder="30"
+                    min="18"
+                    max="100"
+                    error={!!errors.age}
+                    {...register('age', { valueAsNumber: true })}
+                  />
+                </FormField>
               </div>
             </div>
           )}
