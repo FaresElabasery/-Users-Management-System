@@ -1,15 +1,13 @@
 'use client';
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { useUsersList } from '@/lib/hooks/useUsers';
-import { Typography } from '@/components/atoms/Typography';
-import { ButtonWithIcon } from '@/components/molecules/ButtonWithIcon';
-import { Spinner } from '@/components/atoms/Spinner';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Badge } from '@/components/atoms/Badge';
 import { Icon } from '@/components/atoms/Icon';
-import { formatDate } from '@/lib/utils';
+import { Spinner } from '@/components/atoms/Spinner';
+import { Typography } from '@/components/atoms/Typography';
+import { ButtonWithIcon } from '@/components/molecules/ButtonWithIcon';
+import { useUsersList } from '@/lib/hooks/useUsers';
+import { useRouter } from 'next/navigation';
 
 export default function UsersPage() {
   const router = useRouter();

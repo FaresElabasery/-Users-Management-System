@@ -22,6 +22,7 @@ export async function POST(request: Request) {
     const newUser = mockDb.createUser(validation.data);
     return Response.json(newUser, { status: 201 });
   } catch (error) {
+    console.error('Failed to create user:', error);
     return Response.json(
       { error: 'Invalid request body' },
       { status: 400 }

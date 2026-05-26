@@ -22,7 +22,7 @@ export function formatDate(dateString: string): string {
       month: 'short',
       day: 'numeric',
     }).format(date);
-  } catch (error) {
+  } catch {
     return dateString;
   }
 }

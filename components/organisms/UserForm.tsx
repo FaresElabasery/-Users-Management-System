@@ -16,7 +16,6 @@ import { Typography } from '../atoms/Typography';
 import { Input } from '../atoms/Input';
 import { Select } from '../atoms/Select';
 import { Button } from '../atoms/Button';
-import { Spinner } from '../atoms/Spinner';
 import { Badge } from '../atoms/Badge';
 import { Icon } from '../atoms/Icon';
 import { FormField } from '../molecules/FormField';
@@ -56,9 +55,9 @@ export const UserForm: React.FC = () => {
     defaultValues: {
       name: '',
       email: '',
-      gender: '' as any, // Initial empty to trigger validation
+      gender: '' as unknown as 'Male' | 'Female', // Initial empty to trigger validation
       country: '',
-      age: '' as any, // Initial empty to trigger validation
+      age: '' as unknown as number, // Initial empty to trigger validation
       role: 'Viewer',
       status: 'active',
     },
@@ -335,7 +334,7 @@ export const UserForm: React.FC = () => {
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-body font-bold text-slate-800">{currentValues.role}</span>
                     <span className="text-slate-300">&bull;</span>
-                    <Badge variant={currentValues.status as any}>{currentValues.status}</Badge>
+                    <Badge variant={currentValues.status}>{currentValues.status}</Badge>
                   </div>
                 </div>
               </div>

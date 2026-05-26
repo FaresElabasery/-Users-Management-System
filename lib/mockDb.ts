@@ -1,7 +1,7 @@
 import { User } from './types';
 
 // Centralized in-memory store
-let users: User[] = [
+const users: User[] = [
   {
     id: 'user-1',
     name: 'Ahmed Ali',
