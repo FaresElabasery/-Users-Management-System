@@ -209,7 +209,7 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
                 type="number"
                 placeholder="25"
                 error={!!errors.age}
-                {...register('age')}
+                {...register('age', { valueAsNumber: true })}
               />
             </FormField>
           </div>
