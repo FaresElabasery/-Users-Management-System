@@ -57,19 +57,19 @@
   --color-slate-800: #1E293B;
   --color-slate-900: #0F172A;
 
-  /* Semantic Color Mapping to align with our Atom elements */
+  /* Brand aliases (mapped to Green) */
   --color-brand-50: #e3f8e7;
   --color-brand-100: #d4f2d8;
   --color-brand-200: #b5e8bd;
   --color-brand-300: #89d697;
   --color-brand-400: #69b979;
-  --color-brand-500: #4a9767; /* Forest Green */
-  --color-brand-600: #15803d; /* Deep Green */
+  --color-brand-500: #4a9767;
+  --color-brand-600: #15803d;
   --color-brand-700: #0e6a32;
   --color-brand-800: #0a5528;
   --color-brand-900: #06401e;
 
-  /* Neutrals mapping */
+  /* Neutral aliases */
   --color-neutral-50: #F8FAFC;
   --color-neutral-100: #F1F5F9;
   --color-neutral-200: #E2E8F0;
@@ -83,10 +83,11 @@
 
   /* Status Colors */
   --color-active: #15803d;
-  --color-inactive: #e67e22;
-  --color-pending: #ffa35c;
-  --color-error: #e67e22; /* Warm Orange Accent */
-  --color-error-light: #ffe8d6;
+  --color-inactive: #dc2626;
+  --color-pending: #d97706;
+  --color-error: #dc2626;
+  --color-error-light: #fee2e2;
+  --color-warning: #d97706;
 
   /* Spacing Scale (8px base) */
   --spacing-1: 4px;
@@ -141,22 +142,22 @@
 }
 
 :root {
-  --background: #F8FAFC; /* Slate 50 background */
-  --foreground: #0F172A; /* Slate 900 */
+  --background: #F8FAFC;
+  --foreground: #0F172A;
   --card: #ffffff;
   --card-foreground: #0F172A;
   --popover: #ffffff;
   --popover-foreground: #0F172A;
-  --primary: #4a9767; /* Forest Green Primary 500 */
+  --primary: #4a9767;
   --primary-foreground: #ffffff;
-  --secondary: #6b69ff; /* Violet Secondary 500 */
+  --secondary: #6b69ff;
   --secondary-foreground: #ffffff;
-  --muted: #F1F5F9; /* Slate 100 */
-  --muted-foreground: #64748B; /* Slate 500 */
-  --accent: #e67e22; /* Accent 500 */
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+  --accent: #e67e22;
   --accent-foreground: #ffffff;
-  --destructive: #e67e22; /* Warm Orange/Red */
-  --border: #E2E8F0; /* Slate 200 */
+  --destructive: #dc2626;
+  --border: #E2E8F0;
   --input: #E2E8F0;
   --ring: #4a9767;
   --chart-1: #4a9767;
@@ -164,7 +165,7 @@
   --chart-3: #e67e22;
   --chart-4: #94A3B8;
   --chart-5: #64748B;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #0F172A;
   --sidebar-primary: #4a9767;
@@ -182,7 +183,7 @@
   --card-foreground: #F8FAFC;
   --popover: #1E293B;
   --popover-foreground: #F8FAFC;
-  --primary: #89d697; /* Fresh Green Primary 300 */
+  --primary: #89d697;
   --primary-foreground: #0F172A;
   --secondary: #a9a7ff;
   --secondary-foreground: #141323;
@@ -215,7 +216,7 @@
     @apply font-sans;
   }
 
-  /* Typography Design System (Inter base scale) */
+  /* Typography Design System */
   .text-h1 {
     font-size: 2rem;
     font-weight: 700;
@@ -257,5 +258,92 @@
     font-weight: 400;
     letter-spacing: 0em;
     line-height: 1.5;
+  }
+}
+
+/* ─── Keyframe Animations ─────────────────────────────────── */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0);     }
+}
+
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.88); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes pulseRing {
+  0%   { box-shadow: 0 0 0 0   rgba(74,151,103,0.40); }
+  70%  { box-shadow: 0 0 0 10px rgba(74,151,103,0);   }
+  100% { box-shadow: 0 0 0 0   rgba(74,151,103,0);   }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+@keyframes checkPop {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.25); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0);   }
+  50%       { transform: translateY(-6px); }
+}
+
+/* ─── Utility Animation Classes ───────────────────────────── */
+@layer utilities {
+  .animate-slideUp  { animation: slideUp  0.40s ease-out both; }
+  .animate-slideIn  { animation: slideIn  0.35s ease-out both; }
+  .animate-zoomIn   { animation: zoomIn   0.30s ease-out both; }
+  .animate-fadeIn   { animation: fadeIn   0.30s ease-out both; }
+  .animate-checkPop { animation: checkPop 0.45s cubic-bezier(.34,1.56,.64,1) both; }
+  .animate-floatUp  { animation: floatUp  3s ease-in-out infinite; }
+  .animate-pulse-ring { animation: pulseRing 2s ease infinite; }
+
+  /* Gradient text */
+  .text-gradient-green {
+    background: linear-gradient(135deg, #4a9767 0%, #15803d 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-gradient-violet {
+    background: linear-gradient(135deg, #6b69ff 0%, #4c4aff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Glassmorphism */
+  .glass {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .glass-dark {
+    background: rgba(15,23,42,0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  /* Shimmer skeleton */
+  .shimmer {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s infinite;
   }
 }

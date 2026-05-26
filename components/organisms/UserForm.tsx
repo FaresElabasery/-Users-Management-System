@@ -10,37 +10,37 @@ import { closeSuccessModal } from '@/lib/store/uiSlice';
 import { userSchema, UserFormValues } from '@/lib/validations/userSchema';
 import { useCreateUser } from '@/lib/hooks/useUsers';
 import { useCountries } from '@/lib/hooks/useCountries';
+import { cn } from '@/lib/utils';
 
-// UI components
-import { Typography } from '../atoms/Typography';
+// Atoms
 import { Input } from '../atoms/Input';
 import { Select } from '../atoms/Select';
 import { Button } from '../atoms/Button';
-import { Badge } from '../atoms/Badge';
 import { Icon } from '../atoms/Icon';
+import { Badge } from '../atoms/Badge';
+
+// Molecules
 import { FormField } from '../molecules/FormField';
+import { ButtonWithIcon } from '../molecules/ButtonWithIcon';
+
+// Organisms
 import { CustomSelect } from './CustomSelect';
 import { MultiStepProgressBar } from './MultiStepProgressBar';
 import { SuccessModal } from './SuccessModal';
-import { ButtonWithIcon } from '../molecules/ButtonWithIcon';
 
 export const UserForm: React.FC = () => {
-  const router = useRouter();
+  const router   = useRouter();
   const dispatch = useDispatch();
   const [step, setStep] = useState(1);
 
-  // Redux success modal state
   const { successModalOpen, createdUserName } = useSelector(
     (state: RootState) => state.ui
   );
 
-  // TanStack Query Hooks
   const { data: countries = [], isLoading: isCountriesLoading } = useCountries();
   const createUserMutation = useCreateUser();
-
   const isMutating = createUserMutation.isPending;
 
-  // React Hook Form setup
   const {
     register,
     handleSubmit,
@@ -53,40 +53,32 @@ export const UserForm: React.FC = () => {
     resolver: zodResolver(userSchema),
     mode: 'onChange',
     defaultValues: {
-      name: '',
-      email: '',
-      gender: '' as unknown as 'Male' | 'Female', // Initial empty to trigger validation
+      name:    '',
+      email:   '',
+      gender:  '' as unknown as 'Male' | 'Female',
       country: '',
-      age: '' as unknown as number, // Initial empty to trigger validation
-      role: 'Viewer',
-      status: 'active',
+      age:     '' as unknown as number,
+      role:    'Viewer',
+      status:  'active',
     },
   });
 
-  // Handle Step 1 next button click (validates Step 1 only)
   const handleStep1Next = async () => {
-    const isStep1Valid = await trigger(['name', 'email', 'gender', 'country', 'age']);
-    if (isStep1Valid) {
-      setStep(2);
-    }
+    const valid = await trigger(['name', 'email', 'gender', 'country', 'age']);
+    if (valid) setStep(2);
   };
 
-  // Handle Step 2 next button click (validates Step 2 only)
   const handleStep2Next = async () => {
-    const isStep2Valid = await trigger(['role', 'status']);
-    if (isStep2Valid) {
-      setStep(3);
-    }
+    const valid = await trigger(['role', 'status']);
+    if (valid) setStep(3);
   };
 
-  // Submit Handler
   const onSubmit = (data: UserFormValues) => {
     createUserMutation.mutate(data);
   };
 
   const handleCloseModal = () => {
     dispatch(closeSuccessModal());
-    // Clear form so user can input another
     reset();
     setStep(1);
   };
@@ -96,315 +88,329 @@ export const UserForm: React.FC = () => {
     router.push('/users');
   };
 
-  const stepsList = ['Personal', 'Preferences', 'Review'];
-  const currentValues = getValues();
-  const selectedCountry = countries.find(c => c.code === currentValues.country);
+  const stepsList   = ['Personal', 'Preferences', 'Review'];
+  const currentVals = getValues();
+  const selectedCountry = countries.find((c) => c.code === currentVals.country);
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 sm:p-8 animate-fadeIn">
-      {/* Challenge Title Banner */}
-      <div className="mb-8 border-b border-neutral-100 pb-4">
-        <Typography variant="caption" className="text-accent-500 font-black uppercase tracking-wider block mb-1">
-          Challenge
-        </Typography>
-        <Typography variant="h2" className="mb-1 text-slate-800 font-bold">
-          Live Multi-Step Form
-        </Typography>
-      </div>
+    <div className="w-full">
+      {/* ─── Outer card ──────────────────────────────────────────────── */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
-      {/* Progress Bar (3 steps) */}
-      <MultiStepProgressBar
-        steps={stepsList}
-        currentStep={step}
-        className="mb-8 max-w-lg mx-auto"
-      />
+        {/* ─── Card header ─────────────────────────────────────────── */}
+        <div className="px-8 pt-8 pb-6 border-b border-slate-100">
+          <p
+            className="text-xs font-black uppercase tracking-widest mb-1"
+            style={{ color: '#e67e22' }}
+          >
+            Challenge
+          </p>
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">
+            Live Multi-Step Form
+          </h2>
 
-      {/* Form Element */}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Step 1: Personal Information */}
-        {step === 1 && (
-          <div className="space-y-6 animate-slideIn">
-            <Typography variant="h3" className="text-slate-800 font-bold mb-4">
-              Personal Information
-            </Typography>
+          {/* Stepper */}
+          <MultiStepProgressBar steps={stepsList} currentStep={step} />
+        </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                label="Full Name"
-                required
-                id="name"
-                error={errors.name?.message}
-                helperText="Must be 2-50 characters"
-              >
-                <Input
-                  id="name"
-                  placeholder="Maged Yaseen"
-                  error={!!errors.name}
-                  {...register('name')}
-                />
-              </FormField>
+        {/* ─── Form body ───────────────────────────────────────────── */}
+        <form onSubmit={handleSubmit(onSubmit)}>
 
-              <FormField
-                label="Email Address"
-                required
-                id="email"
-                error={errors.email?.message}
-              >
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="maged.yaseen@mwjb.net"
-                  error={!!errors.email}
-                  {...register('email')}
-                />
-              </FormField>
+          {/* ════════ STEP 1 — Personal ════════ */}
+          {step === 1 && (
+            <div className="px-8 py-8 space-y-5 animate-fadeIn">
+              <h3 className="text-lg font-bold text-slate-800">Personal Information</h3>
 
-              <FormField
-                label="Gender"
-                required
-                id="gender"
-                error={errors.gender?.message}
-              >
-                <Controller
-                  name="gender"
-                  control={control}
-                  render={({ field }) => (
-                    <CustomSelect
-                      options={[
-                        { value: 'Male', label: 'Male' },
-                        { value: 'Female', label: 'Female' },
-                      ]}
-                      value={field.value}
-                      onChange={field.onChange}
-                      placeholder="Select gender"
-                      error={!!errors.gender}
-                    />
-                  )}
-                />
-              </FormField>
-
-              <FormField
-                label="Country"
-                id="country"
-                error={errors.country?.message}
-                helperText="(Optional)"
-              >
-                <Controller
-                  name="country"
-                  control={control}
-                  render={({ field }) => (
-                    <CustomSelect
-                      options={countries.map((c) => ({
-                        value: c.code,
-                        label: c.name,
-                        flag: c.flag,
-                      }))}
-                      value={field.value || ''}
-                      onChange={field.onChange}
-                      placeholder="Select country"
-                      error={!!errors.country}
-                      isLoading={isCountriesLoading}
-                    />
-                  )}
-                />
-              </FormField>
-
-              <div className="md:col-span-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Full Name */}
                 <FormField
-                  label="Age"
+                  label="Full Name"
                   required
-                  id="age"
-                  error={errors.age?.message}
-                  helperText="Must be between 18-100"
+                  id="name"
+                  error={errors.name?.message}
+                  helperText="Must be 2–50 characters"
                 >
                   <Input
-                    id="age"
-                    type="number"
-                    placeholder="30"
-                    min="18"
-                    max="100"
-                    error={!!errors.age}
-                    {...register('age', { valueAsNumber: true })}
+                    id="name"
+                    placeholder="Maged Yaseen"
+                    error={!!errors.name}
+                    {...register('name')}
                   />
+                </FormField>
+
+                {/* Email */}
+                <FormField
+                  label="Email Address"
+                  required
+                  id="email"
+                  error={errors.email?.message}
+                >
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="maged.yaseen@mwjb.net"
+                    error={!!errors.email}
+                    {...register('email')}
+                  />
+                </FormField>
+
+                {/* Gender */}
+                <FormField
+                  label="Gender"
+                  required
+                  id="gender"
+                  error={errors.gender?.message}
+                >
+                  <Controller
+                    name="gender"
+                    control={control}
+                    render={({ field }) => (
+                      <CustomSelect
+                        options={[
+                          { value: 'Male',   label: 'Male'   },
+                          { value: 'Female', label: 'Female' },
+                        ]}
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Select gender"
+                        error={!!errors.gender}
+                      />
+                    )}
+                  />
+                </FormField>
+
+                {/* Country */}
+                <FormField
+                  label="Country"
+                  id="country"
+                  error={errors.country?.message}
+                  hint="Optional"
+                >
+                  <Controller
+                    name="country"
+                    control={control}
+                    render={({ field }) => (
+                      <CustomSelect
+                        options={countries.map((c) => ({
+                          value: c.code,
+                          label: c.name,
+                          flag:  c.flag,
+                        }))}
+                        value={field.value || ''}
+                        onChange={field.onChange}
+                        placeholder="Select country"
+                        error={!!errors.country}
+                        isLoading={isCountriesLoading}
+                      />
+                    )}
+                  />
+                </FormField>
+
+                {/* Age — spans full width on tablet+ */}
+                <div className="md:col-span-2">
+                  <FormField
+                    label="Age"
+                    required
+                    id="age"
+                    error={errors.age?.message}
+                    helperText="Must be between 18–100"
+                  >
+                    <Input
+                      id="age"
+                      type="number"
+                      placeholder="30"
+                      min="18"
+                      max="100"
+                      error={!!errors.age}
+                      {...register('age', { valueAsNumber: true })}
+                    />
+                  </FormField>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ════════ STEP 2 — Preferences ════════ */}
+          {step === 2 && (
+            <div className="px-8 py-8 space-y-5 animate-fadeIn">
+              <h3 className="text-lg font-bold text-slate-800">Preferences</h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Role */}
+                <FormField
+                  label="System Role"
+                  required
+                  id="role"
+                  error={errors.role?.message}
+                >
+                  <Select id="role" error={!!errors.role} {...register('role')}>
+                    <option value="Viewer">Viewer</option>
+                    <option value="Editor">Editor</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Admin">Admin</option>
+                  </Select>
+                </FormField>
+
+                {/* Status */}
+                <FormField
+                  label="Account Status"
+                  required
+                  id="status"
+                  error={errors.status?.message}
+                >
+                  <Select id="status" error={!!errors.status} {...register('status')}>
+                    <option value="active">Active</option>
+                    <option value="pending">Pending</option>
+                    <option value="inactive">Inactive</option>
+                  </Select>
                 </FormField>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Step 2: Preferences */}
-        {step === 2 && (
-          <div className="space-y-6 animate-slideIn">
-            <Typography variant="h3" className="text-slate-800 font-bold mb-4">
-              Preferences
-            </Typography>
+          {/* ════════ STEP 3 — Review ════════ */}
+          {step === 3 && (
+            <div className="px-8 py-8 space-y-5 animate-fadeIn">
+              <h3 className="text-lg font-bold text-slate-800">Review &amp; Submit</h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                label="System Role"
-                required
-                id="role"
-                error={errors.role?.message}
-              >
-                <Select id="role" error={!!errors.role} {...register('role')}>
-                  <option value="Viewer">Viewer</option>
-                  <option value="Editor">Editor</option>
-                  <option value="Manager">Manager</option>
-                  <option value="Admin">Admin</option>
-                </Select>
-              </FormField>
-
-              <FormField
-                label="Account Status"
-                required
-                id="status"
-                error={errors.status?.message}
-              >
-                <Select
-                  id="status"
-                  error={!!errors.status}
-                  {...register('status')}
-                >
-                  <option value="active">Active</option>
-                  <option value="pending">Pending</option>
-                  <option value="inactive">Inactive</option>
-                </Select>
-              </FormField>
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Review Details */}
-        {step === 3 && (
-          <div className="space-y-6 animate-slideIn">
-            <Typography variant="h3" className="text-slate-800 font-bold mb-4">
-              Review Information
-            </Typography>
-
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-4">
-              <Typography variant="body-sm" className="text-slate-500 border-b border-slate-200 pb-2 font-semibold">
-                Please confirm all fields before submitting.
-              </Typography>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-caption text-slate-400 font-bold uppercase">Full Name</span>
-                  <Typography variant="body" className="font-bold text-slate-800">
-                    {currentValues.name}
-                  </Typography>
+              {/* Summary table */}
+              <div className="rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                    User Summary
+                  </span>
                 </div>
-                
-                <div className="space-y-1">
-                  <span className="text-caption text-slate-400 font-bold uppercase">Email Address</span>
-                  <Typography variant="body" className="font-bold text-slate-800">
-                    {currentValues.email}
-                  </Typography>
-                </div>
+                <div className="divide-y divide-slate-100">
+                  {(
+                    [
+                      { label: 'Name',    value: currentVals.name  },
+                      { label: 'Email',   value: currentVals.email },
+                      { label: 'Gender',  value: currentVals.gender },
+                      {
+                        label: 'Country',
+                        value: selectedCountry
+                          ? `${selectedCountry.flag ?? ''} ${selectedCountry.name}`
+                          : 'Not provided',
+                        muted: !selectedCountry,
+                      },
+                      { label: 'Age',     value: currentVals.age ? `${currentVals.age}` : '—' },
+                      { label: 'Role',    value: currentVals.role },
+                    ] as { label: string; value: string; muted?: boolean }[]
+                  ).map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between px-4 py-3"
+                    >
+                      <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                        {row.label}
+                      </span>
+                      <span
+                        className={cn(
+                          'text-sm font-medium',
+                          row.muted ? 'text-slate-400 italic' : 'text-slate-700'
+                        )}
+                      >
+                        {row.value}
+                      </span>
+                    </div>
+                  ))}
 
-                <div className="space-y-1">
-                  <span className="text-caption text-slate-400 font-bold uppercase">Gender</span>
-                  <Typography variant="body" className="font-bold text-slate-800">
-                    {currentValues.gender}
-                  </Typography>
-                </div>
-
-                <div className="space-y-1">
-                  <span className="text-caption text-slate-400 font-bold uppercase">Country</span>
-                  <Typography variant="body" className="font-bold text-slate-800 flex items-center gap-2">
-                    {selectedCountry ? (
-                      <>
-                        <span>{selectedCountry.flag}</span>
-                        <span>{selectedCountry.name}</span>
-                      </>
-                    ) : (
-                      <span className="text-slate-400 italic font-normal">Not specified</span>
-                    )}
-                  </Typography>
-                </div>
-
-                <div className="space-y-1">
-                  <span className="text-caption text-slate-400 font-bold uppercase">Age</span>
-                  <Typography variant="body" className="font-bold text-slate-800">
-                    {currentValues.age} years old
-                  </Typography>
-                </div>
-
-                <div className="space-y-1">
-                  <span className="text-caption text-slate-400 font-bold uppercase">Role / Status</span>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-body font-bold text-slate-800">{currentValues.role}</span>
-                    <span className="text-slate-300">&bull;</span>
-                    <Badge variant={currentValues.status}>{currentValues.status}</Badge>
+                  {/* Status row */}
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                      Status
+                    </span>
+                    <Badge variant={currentVals.status}>{currentVals.status}</Badge>
                   </div>
                 </div>
               </div>
+
+              {/* Ready banner */}
+              <div
+                className="flex items-start gap-3 px-4 py-3.5 rounded-xl border"
+                style={{ background: '#f0fdf4', borderColor: '#b5e8bd' }}
+              >
+                <Icon
+                  name="CheckCircle"
+                  size={18}
+                  className="shrink-0 mt-0.5"
+                  color="#15803d"
+                />
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: '#0e6a32' }}>
+                    Ready to submit
+                  </p>
+                  <p className="text-xs mt-0.5" style={{ color: '#15803d' }}>
+                    Review all information carefully before submitting. You can go back to make changes.
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
-        )}
-
-        {/* Mutation / Server error message displays here */}
-        {createUserMutation.isError && (
-          <div className="p-3 bg-red-50 border border-red-200 text-error text-body-sm font-semibold rounded-lg flex items-center gap-2">
-            <Icon name="AlertCircle" className="shrink-0" />
-            <span>
-              {createUserMutation.error?.message || 'An unexpected error occurred. Please try again.'}
-            </span>
-          </div>
-        )}
-
-        {/* Form Controls */}
-        <div className="flex items-center justify-between border-t border-slate-200 pt-6">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              if (step === 2) {
-                setStep(1);
-              } else if (step === 3) {
-                setStep(2);
-              } else {
-                router.push('/users');
-              }
-            }}
-            disabled={isMutating}
-          >
-            {step === 1 ? 'Cancel' : 'Back'}
-          </Button>
-
-          {step === 1 ? (
-            <ButtonWithIcon
-              type="button"
-              variant="primary"
-              iconName="ChevronRight"
-              iconPosition="right"
-              onClick={handleStep1Next}
-            >
-              Next Step
-            </ButtonWithIcon>
-          ) : step === 2 ? (
-            <ButtonWithIcon
-              type="button"
-              variant="primary"
-              iconName="ChevronRight"
-              iconPosition="right"
-              onClick={handleStep2Next}
-            >
-              Next Step
-            </ButtonWithIcon>
-          ) : (
-            <Button
-              type="submit"
-              variant="primary"
-              isLoading={isMutating}
-              disabled={isCountriesLoading}
-            >
-              Create User
-            </Button>
           )}
-        </div>
-      </form>
 
-      {/* Success Modal Dialogue */}
+          {/* ─── Server error ─────────────────────────────────────── */}
+          {createUserMutation.isError && (
+            <div className="mx-8 mb-4 flex items-center gap-3 px-4 py-3 bg-red-50 border border-red-200 text-red-600 text-sm font-semibold rounded-xl animate-fadeIn">
+              <Icon name="AlertCircle" size={16} className="shrink-0" />
+              <span>
+                {createUserMutation.error?.message ||
+                  'An unexpected error occurred. Please try again.'}
+              </span>
+            </div>
+          )}
+
+          {/* ─── Navigation footer ────────────────────────────────── */}
+          <div className="px-8 py-5 border-t border-slate-100 flex items-center justify-between">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={isMutating}
+              leftIcon={step !== 1 ? <Icon name="ChevronLeft" size={16} /> : undefined}
+              onClick={() => {
+                if      (step === 2) setStep(1);
+                else if (step === 3) setStep(2);
+                else                router.push('/users');
+              }}
+            >
+              {step === 1 ? 'Cancel' : 'Back'}
+            </Button>
+
+            {step === 1 ? (
+              <ButtonWithIcon
+                type="button"
+                variant="primary"
+                iconName="ChevronRight"
+                iconPosition="right"
+                onClick={handleStep1Next}
+              >
+                Next Step
+              </ButtonWithIcon>
+            ) : step === 2 ? (
+              <ButtonWithIcon
+                type="button"
+                variant="primary"
+                iconName="ChevronRight"
+                iconPosition="right"
+                onClick={handleStep2Next}
+              >
+                Next Step
+              </ButtonWithIcon>
+            ) : (
+              <Button
+                type="submit"
+                variant="primary"
+                isLoading={isMutating}
+                disabled={isCountriesLoading}
+                leftIcon={!isMutating ? <Icon name="Check" size={16} /> : undefined}
+              >
+                Submit User
+              </Button>
+            )}
+          </div>
+        </form>
+      </div>
+
+      {/* ─── Success Modal ────────────────────────────────────────────── */}
       <SuccessModal
         isOpen={successModalOpen}
         onClose={handleCloseModal}

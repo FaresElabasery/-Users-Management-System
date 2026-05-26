@@ -1,9 +1,8 @@
 'use client';
 
 import React from 'react';
-import { cn } from '@/lib/utils';
-import { Button } from '../atoms/Button';
 import { Icon } from '../atoms/Icon';
+import { Button } from '../atoms/Button';
 
 interface SuccessModalProps {
   isOpen: boolean;
@@ -24,67 +23,95 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop overlay */}
+      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm animate-fadeIn"
+        className="fixed inset-0 animate-fadeIn"
+        style={{ background: 'rgba(15,23,42,0.65)', backdropFilter: 'blur(6px)' }}
         onClick={onClose}
       />
-      
-      {/* Modal Dialog Content */}
-      <div
-        className={cn(
-          'relative w-full max-w-md bg-white rounded-2xl shadow-xl border border-neutral-100 p-6 flex flex-col items-center text-center',
-          'animate-zoomIn duration-300'
-        )}
-      >
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 transition-colors p-1 rounded-full hover:bg-neutral-50"
-        >
-          <Icon name="X" size={18} />
-        </button>
 
-        {/* Animated Checkmark Circle */}
-        <div className="h-16 w-16 rounded-full bg-green-50 border border-green-100 flex items-center justify-center text-green-500 mb-4 animate-bounce">
-          <Icon name="Check" size={32} className="stroke-[3]" />
-        </div>
+      {/* Dialog */}
+      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden animate-zoomIn">
 
-        {/* Heading */}
-        <h3 className="text-h3 font-bold text-neutral-900 mb-2">
-          {isEditMode ? 'User Updated Successfully!' : 'User Added Successfully!'}
-        </h3>
+        {/* Gradient top strip */}
+        <div
+          className="h-2 w-full"
+          style={{ background: 'linear-gradient(90deg, #4a9767, #6b69ff, #e67e22)' }}
+        />
 
-        {/* Description */}
-        <p className="text-body-sm text-neutral-500 mb-6 max-w-sm">
-          {isEditMode ? (
-            <>
-              The profile information for <span className="font-semibold text-neutral-700">{userName}</span> has been successfully updated in the system.
-            </>
-          ) : (
-            <>
-              A new user profile for <span className="font-semibold text-neutral-700">{userName}</span> has been created. They can now access the system features.
-            </>
-          )}
-        </p>
-
-        {/* Action Button Row */}
-        <div className="flex items-center gap-3 w-full">
-          <Button
-            variant="secondary"
+        <div className="px-8 py-7 flex flex-col items-center text-center">
+          {/* Close */}
+          <button
+            type="button"
             onClick={onClose}
-            className="flex-1"
+            className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-full hover:bg-slate-100"
           >
-            {isEditMode ? 'Close' : 'Add Another'}
-          </Button>
-          <Button
-            variant="primary"
-            onClick={onViewUsers}
-            className="flex-1"
-          >
-            View Users
-          </Button>
+            <Icon name="X" size={16} />
+          </button>
+
+          {/* Animated icon ring */}
+          <div className="relative mb-5">
+            {/* Outer glow ring */}
+            <div
+              className="absolute inset-0 rounded-full animate-pulse-ring"
+              style={{ background: 'transparent' }}
+            />
+            <div
+              className="h-20 w-20 rounded-full flex items-center justify-center shadow-lg"
+              style={{ background: 'linear-gradient(135deg, #e3f8e7 0%, #b5e8bd 100%)' }}
+            >
+              <div
+                className="h-14 w-14 rounded-full flex items-center justify-center"
+                style={{ background: 'linear-gradient(135deg, #4a9767 0%, #15803d 100%)' }}
+              >
+                <Icon name="Check" size={28} className="text-white stroke-[3] animate-checkPop" />
+              </div>
+            </div>
+          </div>
+
+          {/* Heading */}
+          <h3 className="text-xl font-bold text-slate-900 mb-2">
+            {isEditMode ? 'Profile Updated!' : 'User Created!'}
+          </h3>
+
+          {/* Sub-text */}
+          <p className="text-sm text-slate-500 mb-1 max-w-xs leading-relaxed">
+            {isEditMode ? (
+              <>
+                Changes to{' '}
+                <span className="font-semibold text-slate-700">{userName}</span>&apos;s profile
+                have been saved successfully.
+              </>
+            ) : (
+              <>
+                A new user profile for{' '}
+                <span className="font-semibold text-slate-700">{userName}</span> has been
+                created and is now active in the system.
+              </>
+            )}
+          </p>
+
+          {/* Decorative divider */}
+          <div className="flex items-center gap-2 my-5 w-full">
+            <div className="flex-1 h-px bg-slate-100" />
+            <span className="text-xs text-slate-400 font-medium px-2">What&apos;s next?</span>
+            <div className="flex-1 h-px bg-slate-100" />
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-3 w-full">
+            <Button variant="secondary" onClick={onClose} className="flex-1">
+              {isEditMode ? 'Close' : 'Add Another'}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={onViewUsers}
+              className="flex-1"
+              rightIcon={<Icon name="ArrowRight" size={15} />}
+            >
+              View Users
+            </Button>
+          </div>
         </div>
       </div>
     </div>
