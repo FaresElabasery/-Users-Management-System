@@ -41,9 +41,6 @@ export const mockDb = {
   getUsers: () => {
     return [...users];
   },
-  getUser: (id: string) => {
-    return users.find((u) => u.id === id) || null;
-  },
   createUser: (userData: Omit<User, 'id' | 'createdAt'>) => {
     const newUser: User = {
       ...userData,
@@ -52,20 +49,5 @@ export const mockDb = {
     };
     users.push(newUser);
     return newUser;
-  },
-  updateUser: (id: string, userData: Partial<Omit<User, 'id' | 'createdAt'>>) => {
-    const idx = users.findIndex((u) => u.id === id);
-    if (idx === -1) return null;
-    users[idx] = {
-      ...users[idx],
-      ...userData,
-    };
-    return users[idx];
-  },
-  deleteUser: (id: string) => {
-    const idx = users.findIndex((u) => u.id === id);
-    if (idx === -1) return false;
-    users.splice(idx, 1);
-    return true;
   },
 };

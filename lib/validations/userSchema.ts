@@ -10,7 +10,7 @@ export const userSchema = z.object({
     .string()
     .min(1, 'Email is required')
     .email('Invalid email address'),
-  gender: z.enum(['Male', 'Female', 'Other'], {
+  gender: z.enum(['Male', 'Female'], {
     message: 'Gender is required',
   }),
   country: z.string().optional(),
@@ -30,4 +30,4 @@ export type UserFormKeys = keyof UserFormValues;
 export type UserFormStep1Keys = 'name' | 'email' | 'gender' | 'country' | 'age';
 export type UserFormStep2Keys = 'role' | 'status';
 export type UserFormStep3Keys = never; // Review step doesn't validate fields
-export type GenderValue = 'Male' | 'Female' | 'Other';
+export type GenderValue = 'Male' | 'Female';

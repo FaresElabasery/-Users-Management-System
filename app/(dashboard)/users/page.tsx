@@ -103,16 +103,6 @@ export default function UsersPage() {
                   <span className="text-neutral-400">&bull;</span>
                   <span className="text-neutral-500">Age: {user.age}</span>
                 </div>
-                
-                <button
-                  type="button"
-                  onClick={() => router.push(`/users/${user.id}/edit`)}
-                  className="flex items-center gap-1.5 text-brand-500 hover:text-brand-600 transition-colors p-1.5 rounded-lg hover:bg-brand-50"
-                  aria-label={`Edit ${user.name}`}
-                >
-                  <Icon name="Edit" size={14} />
-                  <span>Edit</span>
-                </button>
               </div>
             </div>
           ))}

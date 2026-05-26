@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSelector, useDispatch } from 'react-redux';
@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { RootState } from '@/lib/store';
 import { closeSuccessModal } from '@/lib/store/uiSlice';
 import { userSchema, UserFormValues } from '@/lib/validations/userSchema';
-import { useCreateUser, useUpdateUser, useUser } from '@/lib/hooks/useUsers';
+import { useCreateUser } from '@/lib/hooks/useUsers';
 import { useCountries } from '@/lib/hooks/useCountries';
 
 // UI components
@@ -20,17 +20,12 @@ import { Spinner } from '../atoms/Spinner';
 import { Badge } from '../atoms/Badge';
 import { Icon } from '../atoms/Icon';
 import { FormField } from '../molecules/FormField';
-import { ButtonWithIcon } from '../molecules/ButtonWithIcon';
 import { CustomSelect } from './CustomSelect';
 import { MultiStepProgressBar } from './MultiStepProgressBar';
 import { SuccessModal } from './SuccessModal';
+import { ButtonWithIcon } from '../molecules/ButtonWithIcon';
 
-interface UserFormProps {
-  mode: 'create' | 'edit';
-  userId?: string;
-}
-
-export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
+export const UserForm: React.FC = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [step, setStep] = useState(1);
@@ -42,11 +37,9 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
 
   // TanStack Query Hooks
   const { data: countries = [], isLoading: isCountriesLoading } = useCountries();
-  const { data: userToEdit, isLoading: isUserLoading } = useUser(userId || '');
   const createUserMutation = useCreateUser();
-  const updateUserMutation = useUpdateUser(userId || '');
 
-  const isMutating = createUserMutation.isPending || updateUserMutation.isPending;
+  const isMutating = createUserMutation.isPending;
 
   // React Hook Form setup
   const {
@@ -59,32 +52,17 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
     formState: { errors },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: '',
       email: '',
       gender: '' as any, // Initial empty to trigger validation
       country: '',
-      age: undefined,
+      age: '' as any, // Initial empty to trigger validation
       role: 'Viewer',
       status: 'active',
     },
   });
-
-  // Pre-fill form if editing and data is loaded
-  useEffect(() => {
-    if (mode === 'edit' && userToEdit) {
-      reset({
-        name: userToEdit.name,
-        email: userToEdit.email,
-        gender: userToEdit.gender as any,
-        country: userToEdit.country || '',
-        age: userToEdit.age,
-        role: userToEdit.role,
-        status: userToEdit.status,
-      });
-    }
-  }, [mode, userToEdit, reset]);
 
   // Handle Step 1 next button click (validates Step 1 only)
   const handleStep1Next = async () => {
@@ -104,39 +82,20 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
 
   // Submit Handler
   const onSubmit = (data: UserFormValues) => {
-    if (mode === 'create') {
-      createUserMutation.mutate(data);
-    } else if (mode === 'edit' && userId) {
-      updateUserMutation.mutate(data);
-    }
+    createUserMutation.mutate(data);
   };
 
   const handleCloseModal = () => {
     dispatch(closeSuccessModal());
-    if (mode === 'edit') {
-      router.push('/users');
-    } else {
-      // Clear form so user can input another
-      reset();
-      setStep(1);
-    }
+    // Clear form so user can input another
+    reset();
+    setStep(1);
   };
 
   const handleGoToUsersList = () => {
     dispatch(closeSuccessModal());
     router.push('/users');
   };
-
-  if (mode === 'edit' && isUserLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 space-y-4">
-        <Spinner size="lg" className="text-brand-500" />
-        <Typography variant="body" className="text-neutral-500">
-          Loading user details...
-        </Typography>
-      </div>
-    );
-  }
 
   const stepsList = ['Personal', 'Preferences', 'Review'];
   const currentValues = getValues();
@@ -215,7 +174,6 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
                       options={[
                         { value: 'Male', label: 'Male' },
                         { value: 'Female', label: 'Female' },
-                        { value: 'Other', label: 'Other' },
                       ]}
                       value={field.value}
                       onChange={field.onChange}
@@ -386,13 +344,11 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
         )}
 
         {/* Mutation / Server error message displays here */}
-        {(createUserMutation.isError || updateUserMutation.isError) && (
+        {createUserMutation.isError && (
           <div className="p-3 bg-red-50 border border-red-200 text-error text-body-sm font-semibold rounded-lg flex items-center gap-2">
             <Icon name="AlertCircle" className="shrink-0" />
             <span>
-              {createUserMutation.error?.message ||
-                updateUserMutation.error?.message ||
-                'An unexpected error occurred. Please try again.'}
+              {createUserMutation.error?.message || 'An unexpected error occurred. Please try again.'}
             </span>
           </div>
         )}
@@ -443,7 +399,7 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
               isLoading={isMutating}
               disabled={isCountriesLoading}
             >
-              {mode === 'create' ? 'Create User' : 'Save Changes'}
+              Create User
             </Button>
           )}
         </div>
@@ -455,7 +411,7 @@ export const UserForm: React.FC<UserFormProps> = ({ mode, userId }) => {
         onClose={handleCloseModal}
         onViewUsers={handleGoToUsersList}
         userName={createdUserName}
-        isEditMode={mode === 'edit'}
+        isEditMode={false}
       />
     </div>
   );

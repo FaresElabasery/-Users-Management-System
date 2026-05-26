@@ -9,7 +9,7 @@ export const metadata = {
 export default function NewUserPage() {
   return (
     <div className="w-full">
-      <UserForm mode="create" />
+      <UserForm />
     </div>
   );
 }
