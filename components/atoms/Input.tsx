@@ -25,7 +25,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             leftIcon ? 'pl-10 pr-4 py-3' : 'px-4 py-3',
             'focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:shadow-sm',
             'hover:border-slate-300',
-            error && 'border-red-400 bg-red-50/30 focus:border-red-400 focus:ring-red-100',
+            error && 'border-red-400 focus:border-red-400 focus:ring-red-100',
             disabled && 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-70',
             className
           )}
