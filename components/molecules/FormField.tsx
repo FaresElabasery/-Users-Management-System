@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 
 interface FormFieldProps {
   label: string;
+  subLabel?: string;
   required?: boolean;
   error?: string;
   helperText?: string;
@@ -14,6 +15,7 @@ interface FormFieldProps {
 
 export const FormField: React.FC<FormFieldProps> = ({
   label,
+  subLabel,
   required = false,
   error,
   helperText,
@@ -35,6 +37,7 @@ export const FormField: React.FC<FormFieldProps> = ({
         >
           {label}
           {required && <span className="ml-1 text-red-400 font-bold">*</span>}
+          {subLabel && <span className="ml-1.5 text-slate-400 font-normal text-[11px] normal-case">{subLabel}</span>}
         </label>
         {hint && (
           <span className="text-xs text-slate-400 font-normal italic">{hint}</span>

@@ -23,11 +23,14 @@ export const userSchema = z.object({
   status: z.enum(['active', 'inactive', 'pending'], {
     message: 'Please select a valid status',
   }),
+  category: z.string().min(1, 'Category is required'),
+  interests: z.array(z.string()).min(1, 'Please select at least 1 interest').max(5, 'Select up to 5 interests'),
+  avatar: z.string().optional(),
 });
 
 export type UserFormValues = z.infer<typeof userSchema>;
 export type UserFormKeys = keyof UserFormValues;
 export type UserFormStep1Keys = 'name' | 'email' | 'gender' | 'country' | 'age';
-export type UserFormStep2Keys = 'role' | 'status';
+export type UserFormStep2Keys = 'category' | 'interests' | 'avatar';
 export type UserFormStep3Keys = never; // Review step doesn't validate fields
 export type GenderValue = 'Male' | 'Female';

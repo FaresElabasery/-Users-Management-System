@@ -11,6 +11,8 @@ export interface User {
   status: UserStatus;
   country?: string; // Optional ISO standard country code (e.g. 'EG', 'US')
   avatar?: string;
+  category?: string;
+  interests?: string[];
   createdAt: string;
 }
 

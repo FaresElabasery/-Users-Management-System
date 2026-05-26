@@ -14,10 +14,8 @@ import { cn } from '@/lib/utils';
 
 // Atoms
 import { Input } from '../atoms/Input';
-import { Select } from '../atoms/Select';
 import { Button } from '../atoms/Button';
 import { Icon } from '../atoms/Icon';
-import { Badge } from '../atoms/Badge';
 
 // Molecules
 import { FormField } from '../molecules/FormField';
@@ -60,6 +58,9 @@ export const UserForm: React.FC = () => {
       age:     '' as unknown as number,
       role:    'Viewer',
       status:  'active',
+      category: '',
+      interests: [],
+      avatar: '',
     },
   });
 
@@ -69,7 +70,7 @@ export const UserForm: React.FC = () => {
   };
 
   const handleStep2Next = async () => {
-    const valid = await trigger(['role', 'status']);
+    const valid = await trigger(['category', 'interests', 'avatar']);
     if (valid) setStep(3);
   };
 
@@ -232,37 +233,172 @@ export const UserForm: React.FC = () => {
 
           {/* ════════ STEP 2 — Preferences ════════ */}
           {step === 2 && (
-            <div className="px-8 py-8 space-y-5 animate-fadeIn">
+            <div className="px-8 py-8 space-y-6 animate-fadeIn">
               <h3 className="text-lg font-bold text-slate-800">Preferences</h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Role */}
+              <div className="flex flex-col space-y-5">
+                {/* Category */}
                 <FormField
-                  label="System Role"
+                  label="Category"
                   required
-                  id="role"
-                  error={errors.role?.message}
+                  id="category"
+                  error={errors.category?.message}
                 >
-                  <Select id="role" error={!!errors.role} {...register('role')}>
-                    <option value="Viewer">Viewer</option>
-                    <option value="Editor">Editor</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Admin">Admin</option>
-                  </Select>
+                  <Controller
+                    name="category"
+                    control={control}
+                    render={({ field }) => (
+                      <CustomSelect
+                        options={[
+                          { value: 'Technology', label: 'Technology' },
+                          { value: 'Design',     label: 'Design' },
+                          { value: 'Business',   label: 'Business' },
+                          { value: 'Marketing',  label: 'Marketing' },
+                          { value: 'Other',      label: 'Other' },
+                        ]}
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Select category"
+                        error={!!errors.category}
+                      />
+                    )}
+                  />
                 </FormField>
 
-                {/* Status */}
+                {/* Interests */}
                 <FormField
-                  label="Account Status"
+                  label="Interests"
+                  subLabel="(Select up to 5 interests)"
                   required
-                  id="status"
-                  error={errors.status?.message}
+                  id="interests"
+                  error={errors.interests?.message}
                 >
-                  <Select id="status" error={!!errors.status} {...register('status')}>
-                    <option value="active">Active</option>
-                    <option value="pending">Pending</option>
-                    <option value="inactive">Inactive</option>
-                  </Select>
+                  <Controller
+                    name="interests"
+                    control={control}
+                    render={({ field }) => (
+                      <div>
+                        <CustomSelect
+                          mode="multi"
+                          options={[
+                            { value: 'Technology',  label: 'Technology' },
+                            { value: 'Design',      label: 'Design' },
+                            { value: 'Business',    label: 'Business' },
+                            { value: 'Marketing',   label: 'Marketing' },
+                            { value: 'Art',         label: 'Art' },
+                            { value: 'Music',       label: 'Music' },
+                            { value: 'Writing',     label: 'Writing' },
+                            { value: 'Finance',     label: 'Finance' },
+                            { value: 'Development', label: 'Development' },
+                            { value: 'Science',     label: 'Science' },
+                          ]}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          placeholder="Select interests"
+                          error={!!errors.interests}
+                          maxSelections={5}
+                        />
+                        <p className="text-xs text-slate-400 mt-1.5 font-medium">
+                          Selected: {Array.isArray(field.value) ? field.value.length : 0} of 10(Max: 5)
+                        </p>
+                      </div>
+                    )}
+                  />
+                </FormField>
+
+                {/* Avatar Upload */}
+                <FormField
+                  label="Avatar Upload"
+                  id="avatar"
+                  error={errors.avatar?.message}
+                  hint="Optional"
+                >
+                  <Controller
+                    name="avatar"
+                    control={control}
+                    render={({ field }) => {
+                      const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            field.onChange(reader.result as string);
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      };
+
+                      const handleRemove = (e: React.MouseEvent) => {
+                        e.stopPropagation();
+                        field.onChange('');
+                      };
+
+                      return (
+                        <div className="w-full">
+                          {field.value ? (
+                            <div className="flex items-center gap-4 p-4 border border-slate-200 rounded-xl bg-slate-50">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={field.value}
+                                alt="Avatar Preview"
+                                className="h-16 w-16 rounded-full object-cover border border-slate-300 shadow-sm"
+                              />
+                              <div className="flex-1">
+                                <p className="text-sm font-semibold text-slate-700">Avatar uploaded successfully</p>
+                                <p className="text-xs text-slate-400">Ready to save</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={handleRemove}
+                                className="p-2 hover:bg-slate-200/50 rounded-lg text-slate-400 hover:text-red-500 transition-colors cursor-pointer shrink-0"
+                              >
+                                <Icon name="Trash2" size={16} />
+                              </button>
+                            </div>
+                          ) : (
+                            <div
+                              className="w-full border-2 border-dashed border-slate-200 hover:border-primary-500 rounded-xl p-8 transition-colors flex flex-col items-center justify-center text-center cursor-pointer relative"
+                              onClick={() => document.getElementById('avatar-input')?.click()}
+                              onDragOver={(e) => e.preventDefault()}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                const file = e.dataTransfer.files?.[0];
+                                if (file) {
+                                  const reader = new FileReader();
+                                  reader.onloadend = () => {
+                                    field.onChange(reader.result as string);
+                                  };
+                                  reader.readAsDataURL(file);
+                                }
+                              }}
+                            >
+                              <input
+                                type="file"
+                                id="avatar-input"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={handleFileChange}
+                              />
+                              <Icon name="Upload" size={32} className="text-slate-400 mb-3" />
+                              <p className="text-sm font-medium text-slate-600 mb-2">
+                                Drag &amp; drop your avatar here or
+                              </p>
+                              <button
+                                type="button"
+                                className="px-4 py-2 text-xs font-bold text-white rounded-lg transition-colors cursor-pointer"
+                                style={{ backgroundColor: '#15803d' }}
+                              >
+                                Browse Files
+                              </button>
+                              <p className="text-xs text-slate-400 mt-3">
+                                PNG, JPG up to 5MB
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }}
+                  />
                 </FormField>
               </div>
             </div>
@@ -283,9 +419,9 @@ export const UserForm: React.FC = () => {
                 <div className="divide-y divide-slate-100">
                   {(
                     [
-                      { label: 'Name',    value: currentVals.name  },
-                      { label: 'Email',   value: currentVals.email },
-                      { label: 'Gender',  value: currentVals.gender },
+                      { label: 'Name',      value: currentVals.name  },
+                      { label: 'Email',     value: currentVals.email },
+                      { label: 'Gender',    value: currentVals.gender },
                       {
                         label: 'Country',
                         value: selectedCountry
@@ -293,8 +429,14 @@ export const UserForm: React.FC = () => {
                           : 'Not provided',
                         muted: !selectedCountry,
                       },
-                      { label: 'Age',     value: currentVals.age ? `${currentVals.age}` : '—' },
-                      { label: 'Role',    value: currentVals.role },
+                      { label: 'Age',       value: currentVals.age ? `${currentVals.age}` : '—' },
+                      { label: 'Category',  value: currentVals.category || '—' },
+                      {
+                        label: 'Interests',
+                        value: Array.isArray(currentVals.interests) && currentVals.interests.length > 0
+                          ? currentVals.interests.join(', ')
+                          : 'None selected',
+                      },
                     ] as { label: string; value: string; muted?: boolean }[]
                   ).map((row) => (
                     <div
@@ -315,13 +457,20 @@ export const UserForm: React.FC = () => {
                     </div>
                   ))}
 
-                  {/* Status row */}
-                  <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
-                      Status
-                    </span>
-                    <Badge variant={currentVals.status}>{currentVals.status}</Badge>
-                  </div>
+                  {/* Avatar row preview */}
+                  {currentVals.avatar && (
+                    <div className="flex items-center justify-between px-4 py-3">
+                      <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                        Avatar Preview
+                      </span>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={currentVals.avatar}
+                        alt="Avatar Preview"
+                        className="h-10 w-10 rounded-full object-cover border border-slate-200"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 

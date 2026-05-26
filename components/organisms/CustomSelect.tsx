@@ -12,17 +12,21 @@ export interface SelectOption {
 }
 
 interface CustomSelectProps {
+  mode?: 'single' | 'multi';
   options: SelectOption[];
-  value: string;
-  onChange: (value: string) => void;
+  value: string | string[]; // string for single, string[] for multi
+  onChange: (value: string | string[]) => void;
   placeholder?: string;
   error?: boolean;
   disabled?: boolean;
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
+  searchable?: boolean;
+  maxSelections?: number;
 }
 
 export const CustomSelect: React.FC<CustomSelectProps> = ({
+  mode = 'single',
   options = [],
   value,
   onChange,
@@ -31,13 +35,13 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   disabled = false,
   isLoading = false,
   leftIcon,
+  searchable = false,
+  maxSelections = 5,
 }) => {
   const [isOpen, setIsOpen]   = useState(false);
   const [search, setSearch]   = useState('');
   const containerRef          = useRef<HTMLDivElement>(null);
   const searchRef             = useRef<HTMLInputElement>(null);
-
-  const selectedOption = options.find((opt) => opt.value === value);
 
   // Close on outside click
   useEffect(() => {
@@ -53,18 +57,82 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
 
   // Auto-focus search when open
   useEffect(() => {
-    if (isOpen) setTimeout(() => searchRef.current?.focus(), 50);
-  }, [isOpen]);
+    if (isOpen && searchable) {
+      setTimeout(() => searchRef.current?.focus(), 50);
+    }
+  }, [isOpen, searchable]);
 
   const filteredOptions = options.filter((opt) =>
     opt.label.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleSelect = (optValue: string) => {
+  const handleSelectSingle = (optValue: string) => {
     onChange(optValue);
     setIsOpen(false);
     setSearch('');
   };
+
+  const handleSelectMulti = (optValue: string) => {
+    const currentValues = Array.isArray(value) ? value : [];
+    if (currentValues.includes(optValue)) {
+      onChange(currentValues.filter((v) => v !== optValue));
+    } else {
+      if (currentValues.length < maxSelections) {
+        onChange([...currentValues, optValue]);
+      }
+    }
+  };
+
+  const handleRemovePill = (e: React.MouseEvent, optValue: string) => {
+    e.stopPropagation();
+    const currentValues = Array.isArray(value) ? value : [];
+    onChange(currentValues.filter((v) => v !== optValue));
+  };
+
+  const handleClearAll = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onChange(mode === 'single' ? '' : []);
+  };
+
+  const isSelected = (optValue: string) => {
+    if (mode === 'multi') {
+      return Array.isArray(value) && value.includes(optValue);
+    }
+    return value === optValue;
+  };
+
+  const renderPills = () => {
+    const currentValues = Array.isArray(value) ? value : [];
+    if (currentValues.length === 0) {
+      return <span className="text-slate-300 text-body-sm">{placeholder}</span>;
+    }
+    return (
+      <div className="flex flex-wrap gap-1.5 py-0.5 max-w-[90%]">
+        {currentValues.map((val) => {
+          const opt = options.find((o) => o.value === val);
+          if (!opt) return null;
+          return (
+            <span
+              key={val}
+              className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all"
+              style={{ background: '#e3f8e7', color: '#15803d' }}
+            >
+              <span>{opt.label}</span>
+              <button
+                type="button"
+                onClick={(e) => handleRemovePill(e, val)}
+                className="hover:bg-primary-100/50 rounded-full p-0.5 transition-colors cursor-pointer shrink-0"
+              >
+                <Icon name="X" size={10} />
+              </button>
+            </span>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const hasSelection = mode === 'single' ? !!value : Array.isArray(value) && value.length > 0;
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -75,12 +143,12 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
           'w-full bg-white text-slate-800 rounded-xl border border-slate-200 outline-none',
-          'flex items-center justify-between transition-all duration-200 cursor-pointer',
+          'flex items-center justify-between transition-all duration-200 cursor-pointer min-h-[48px]',
           'hover:border-slate-300',
-          'focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:shadow-sm',
-          leftIcon ? 'pl-10 pr-4 py-3' : 'px-4 py-3',
-          isOpen && 'border-brand-500 ring-2 ring-brand-100 shadow-sm',
-          error && 'border-red-400 bg-red-50/30 focus:border-red-400 focus:ring-red-100',
+          'focus:border-primary-600 focus:ring-2 focus:ring-primary-100 focus:shadow-sm',
+          leftIcon ? 'pl-10 pr-4 py-2' : 'px-4 py-2',
+          isOpen && 'border-primary-600 ring-2 ring-primary-100 shadow-sm',
+          error && 'border-red-400 focus:border-red-400 focus:ring-red-100',
           (disabled || isLoading) && 'bg-slate-50 opacity-70 cursor-not-allowed'
         )}
       >
@@ -91,25 +159,40 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           </span>
         )}
 
-        <span className={cn('truncate text-body-sm flex items-center gap-2', !selectedOption && 'text-slate-300')}>
-          {selectedOption ? (
-            <>
-              {selectedOption.flag && <span>{selectedOption.flag}</span>}
-              <span>{selectedOption.label}</span>
-            </>
-          ) : (
-            placeholder
-          )}
-        </span>
+        {mode === 'multi' ? (
+          renderPills()
+        ) : (
+          <span className={cn('truncate text-body-sm flex items-center gap-2', !value && 'text-slate-300')}>
+            {value ? (
+              <>
+                {options.find((o) => o.value === value)?.flag && (
+                  <span>{options.find((o) => o.value === value)?.flag}</span>
+                )}
+                <span>{options.find((o) => o.value === value)?.label || placeholder}</span>
+              </>
+            ) : (
+              placeholder
+            )}
+          </span>
+        )}
 
-        <span className="ml-2 flex shrink-0 items-center text-slate-400">
+        <span className="ml-2 flex shrink-0 items-center gap-1.5 text-slate-400">
+          {hasSelection && !disabled && (
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className="hover:text-slate-600 p-0.5 rounded transition-colors"
+            >
+              <Icon name="X" size={14} />
+            </button>
+          )}
           {isLoading ? (
             <Spinner size="sm" />
           ) : (
             <Icon
-              name={isOpen ? 'ChevronUp' : 'ChevronDown'}
+              name="ChevronDown"
               size={16}
-              className={cn('transition-transform duration-200', isOpen && 'rotate-180 text-brand-500')}
+              className={cn('transition-transform duration-200', isOpen && 'rotate-180 text-primary-600')}
             />
           )}
         </span>
@@ -118,52 +201,67 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       {/* ── Dropdown panel ── */}
       {isOpen && (
         <div className="absolute z-50 mt-2 w-full bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden animate-slideUp">
-          {/* Search */}
-          <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-slate-100 bg-slate-50">
-            <Icon name="Search" size={14} className="text-slate-400 shrink-0" />
-            <input
-              ref={searchRef}
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search..."
-              className="w-full text-xs outline-none border-none bg-transparent placeholder:text-slate-400 text-slate-700"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="text-slate-400 hover:text-slate-600 transition-colors shrink-0"
-              >
-                <Icon name="X" size={12} />
-              </button>
-            )}
-          </div>
+          {/* Search box if enabled */}
+          {searchable && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-slate-100 bg-slate-50">
+              <Icon name="Search" size={14} className="text-slate-400 shrink-0" />
+              <input
+                ref={searchRef}
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search..."
+                className="w-full text-xs outline-none border-none bg-transparent placeholder:text-slate-400 text-slate-700"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="text-slate-400 hover:text-slate-600 transition-colors shrink-0"
+                >
+                  <Icon name="X" size={12} />
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Options list */}
           <ul className="max-h-56 overflow-y-auto py-1">
             {filteredOptions.length > 0 ? (
               filteredOptions.map((opt) => {
-                const isSelected = opt.value === value;
+                const checked = isSelected(opt.value);
                 return (
                   <li key={opt.value}>
                     <button
                       type="button"
-                      onClick={() => handleSelect(opt.value)}
+                      onClick={() => (mode === 'single' ? handleSelectSingle(opt.value) : handleSelectMulti(opt.value))}
                       className={cn(
-                        'w-full text-left px-4 py-2.5 text-xs flex items-center justify-between transition-all duration-100',
-                        'hover:bg-brand-50',
-                        isSelected
-                          ? 'bg-brand-50 text-brand-700 font-semibold'
+                        'w-full text-left px-4 py-2.5 text-xs flex items-center justify-between transition-all duration-100 cursor-pointer',
+                        'hover:bg-primary-50/50',
+                        checked
+                          ? 'bg-primary-50 text-primary-700 font-semibold'
                           : 'text-slate-700'
                       )}
                     >
-                      <span className="flex items-center gap-2 truncate">
-                        {opt.flag && <span className="text-base leading-none">{opt.flag}</span>}
+                      <span className="flex items-center gap-2.5 truncate">
+                        {mode === 'multi' ? (
+                          <span
+                            className={cn(
+                              'h-4 w-4 rounded flex items-center justify-center transition-all border',
+                              checked
+                                ? 'bg-primary-600 border-primary-600 text-white'
+                                : 'border-slate-300 bg-white'
+                            )}
+                          >
+                            {checked && <Icon name="Check" size={10} className="stroke-[3]" />}
+                          </span>
+                        ) : opt.flag ? (
+                          <span className="text-base leading-none">{opt.flag}</span>
+                        ) : null}
                         <span>{opt.label}</span>
                       </span>
-                      {isSelected && (
-                        <Icon name="Check" size={14} className="text-brand-500 shrink-0 stroke-[2.5]" />
+                      {mode === 'single' && checked && (
+                        <Icon name="Check" size={14} className="text-primary-600 shrink-0 stroke-[2.5]" />
                       )}
                     </button>
                   </li>
