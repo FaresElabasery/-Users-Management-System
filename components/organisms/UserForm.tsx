@@ -86,7 +86,7 @@ export const UserForm: React.FC = () => {
 
   const handleGoToUsersList = () => {
     dispatch(closeSuccessModal());
-    router.push('/users');
+    router.push('/');
   };
 
   const stepsList   = ['Personal Info', 'Preferences', 'Review'];
