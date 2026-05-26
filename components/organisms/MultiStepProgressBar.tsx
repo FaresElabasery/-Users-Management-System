@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
 import { cn } from '@/lib/utils';
+import React from 'react';
 import { StepCircle } from '../atoms/StepCircle';
 
 export interface MultiStepProgressBarProps {
@@ -15,7 +15,7 @@ export const MultiStepProgressBar: React.FC<MultiStepProgressBarProps> = ({
   steps,
   currentStep,
   className,
-  showProgressText = false,
+  showProgressText = true,
 }) => {
   const totalSteps = steps.length;
   const pctComplete = Math.floor((currentStep / totalSteps) * 100);
@@ -36,7 +36,7 @@ export const MultiStepProgressBar: React.FC<MultiStepProgressBarProps> = ({
 
                 <span
                   className={cn(
-                    'absolute top-7 whitespace-nowrap text-center text-caption font-medium transition-colors duration-300',
+                    'absolute top-7 whitespace-nowrap text-center text-caption font-medium text-sm transition-colors duration-300',
                     isActive && 'text-primary-600',
                     isCompleted && 'text-primary-700',
                     !isActive && !isCompleted && 'text-slate-500'
